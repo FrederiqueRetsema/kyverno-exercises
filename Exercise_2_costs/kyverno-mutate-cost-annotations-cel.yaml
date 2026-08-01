@@ -1,0 +1,72 @@
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: mutate-cost-annotations-from-namespace-cel
+  annotations:
+    policies.kyverno.io/title: Mutate cost annotations from namespace (CEL)
+    policies.kyverno.io/category: Cost Management
+    policies.kyverno.io/description: >-
+      CEL-based version. When a Pod, Service, or Deployment is created without
+      comp.department or comp.costcenter annotations, copies them from the
+      parent namespace.
+spec:
+  evaluation:
+    admission:
+      enabled: true
+    mutateExisting:
+      enabled: false
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: ['v1']
+        operations: ['CREATE']
+        resources: ['pods', 'services']
+      - apiGroups: ['apps']
+        apiVersions: ['v1']
+        operations: ['CREATE']
+        resources: ['deployments']
+  matchConditions:
+    - name: exclude-system-namespaces
+      expression: >-
+        !(object.metadata.namespace in ['kube-system', 'default', 'kube-public', 'kyverno', 'trivy-system'])
+  variables:
+    - name: nsDepartment
+      expression: >-
+        has(namespaceObject.metadata) &&
+        has(namespaceObject.metadata.annotations) &&
+        'comp.department' in namespaceObject.metadata.annotations ?
+        namespaceObject.metadata.annotations['comp.department'] : ''
+    - name: nsCostcenter
+      expression: >-
+        has(namespaceObject.metadata) &&
+        has(namespaceObject.metadata.annotations) &&
+        'comp.costcenter' in namespaceObject.metadata.annotations ?
+        namespaceObject.metadata.annotations['comp.costcenter'] : ''
+    - name: needsDepartment
+      expression: >-
+        !has(object.metadata.annotations) ||
+        !('comp.department' in object.metadata.annotations) ||
+        object.metadata.annotations['comp.department'] == ''
+    - name: needsCostcenter
+      expression: >-
+        !has(object.metadata.annotations) ||
+        !('comp.costcenter' in object.metadata.annotations) ||
+        object.metadata.annotations['comp.costcenter'] == ''
+  mutations:
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: |
+          !has(object.metadata.annotations) &&
+          ((variables.needsDepartment && variables.nsDepartment != '') ||
+           (variables.needsCostcenter && variables.nsCostcenter != '')) ?
+          [JSONPatch{op: "add", path: "/metadata/annotations", value: {}}] : []
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: |
+          (variables.needsDepartment && variables.nsDepartment != '') ?
+          [JSONPatch{op: "add", path: "/metadata/annotations/" + jsonpatch.escapeKey("comp.department"), value: variables.nsDepartment}] : []
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: |
+          (variables.needsCostcenter && variables.nsCostcenter != '') ?
+          [JSONPatch{op: "add", path: "/metadata/annotations/" + jsonpatch.escapeKey("comp.costcenter"), value: variables.nsCostcenter}] : []

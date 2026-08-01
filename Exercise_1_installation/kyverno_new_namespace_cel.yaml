@@ -26,39 +26,56 @@ spec:
   variables:
     - name: nsName
       expression: 'object.metadata.name'
+    - name: downstream
+      expression: >-
+        [
+          {
+            "kind": dyn("LimitRange"),
+            "apiVersion": dyn("v1"),
+            "metadata": dyn({
+              "name": string(variables.nsName) + "-limitrange",
+              "namespace": string(variables.nsName)
+            }),
+            "spec": dyn({
+              "limits": dyn([
+                dyn({
+                  "default": dyn({
+                    "cpu": "500m",
+                    "memory": "500Mi"
+                  }),
+                  "defaultRequest": dyn({
+                    "cpu": "500m",
+                    "memory": "500Mi"
+                  }),
+                  "max": dyn({
+                    "cpu": "1",
+                    "memory": "1024Mi"
+                  }),
+                  "min": dyn({
+                    "cpu": "100m",
+                    "memory": "100Mi"
+                  }),
+                  "type": dyn("Container")
+                })
+              ])
+            })
+          },
+          {
+            "kind": dyn("ResourceQuota"),
+            "apiVersion": dyn("v1"),
+            "metadata": dyn({
+              "name": string(variables.nsName) + "-resourcequota",
+              "namespace": string(variables.nsName)
+            }),
+            "spec": dyn({
+              "hard": dyn({
+                "limits.cpu": "2",
+                "limits.memory": "2Gi",
+                "requests.cpu": "2",
+                "requests.memory": "2Gi"
+              })
+            })
+          }
+        ]
   generate:
-    - template:
-        interpolate: cel
-        value: |
-          apiVersion: v1
-          kind: LimitRange
-          metadata:
-            name: (( variables.nsName ))-limitrange
-            namespace: (( variables.nsName ))
-          spec:
-            limits:
-            - default:
-                cpu: 500m
-                memory: 500Mi
-              defaultRequest:
-                cpu: 500m
-                memory: 500Mi
-              max:
-                cpu: "1"
-                memory: 1024Mi
-              min:
-                cpu: 100m
-                memory: 100Mi
-              type: Container
-          ---
-          apiVersion: v1
-          kind: ResourceQuota
-          metadata:
-            name: (( variables.nsName ))-resourcequota
-            namespace: (( variables.nsName ))
-          spec:
-            hard:
-              limits.cpu: "2"
-              limits.memory: 2Gi
-              requests.cpu: "2"
-              requests.memory: 2Gi
+    - expression: generator.Apply(variables.nsName, variables.downstream)

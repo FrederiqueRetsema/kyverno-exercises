@@ -1,0 +1,63 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: check-image-vulnerabilities-cel
+  annotations:
+    policies.kyverno.io/title: Check Image Vulnerabilities via Trivy Operator (CEL)
+    policies.kyverno.io/category: Security
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      CEL-based version. Checks Pods for critical or high vulnerabilities by
+      looking up VulnerabilityReports created by the Trivy Operator. Since the
+      operator reports at the ReplicaSet level, this policy resolves the Pod's
+      owning ReplicaSet to find matching reports. Runs in Audit mode to
+      continuously evaluate existing workloads.
+spec:
+  validationActions:
+    - Audit
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: ['v1']
+        operations: ['CREATE', 'UPDATE']
+        resources: ['pods']
+  matchConditions:
+    - name: exclude-system-namespaces
+      expression: >-
+        !(object.metadata.namespace in ['kube-system', 'kube-public', 'trivy-system', 'kyverno'])
+    - name: has-owner-references
+      expression: >-
+        has(object.metadata.ownerReferences) && object.metadata.ownerReferences.size() > 0
+    - name: owned-by-replicaset
+      expression: >-
+        object.metadata.ownerReferences[0].kind == 'ReplicaSet'
+  variables:
+    - name: replicaSetName
+      expression: "object.metadata.ownerReferences[0].name"
+    - name: vulnReports
+      expression: >-
+        dyn(resource.List("aquasecurity.github.io/v1alpha1", "vulnerabilityreports", object.metadata.namespace).items).filter(r,
+          has(r.metadata.labels) &&
+          'trivy-operator.resource.name' in r.metadata.labels &&
+          r.metadata.labels['trivy-operator.resource.name'] == variables.replicaSetName
+        )
+    - name: criticalCount
+      expression: >-
+        variables.vulnReports.size() > 0 ?
+        variables.vulnReports.map(r, int(r.report.summary.criticalCount)).sum() : 0
+    - name: highCount
+      expression: >-
+        variables.vulnReports.size() > 0 ?
+        variables.vulnReports.map(r, int(r.report.summary.highCount)).sum() : 0
+  validations:
+    - message: >-
+        Image(s) in this Pod have critical vulnerabilities.
+        Check VulnerabilityReports for details.
+      expression: "variables.criticalCount == 0"
+    - message: >-
+        Image(s) in this Pod have more than 5 high-severity vulnerabilities.
+        Review and update the images.
+      expression: "variables.highCount <= 5"

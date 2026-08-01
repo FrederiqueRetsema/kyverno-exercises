@@ -1,0 +1,69 @@
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: label-vulnerable-pods-cel
+  annotations:
+    policies.kyverno.io/title: Label Pods with Vulnerability Status (CEL)
+    policies.kyverno.io/category: Security
+    policies.kyverno.io/description: >-
+      CEL-based version. When a VulnerabilityReport is created or updated by
+      the Trivy Operator, this policy mutates the corresponding ReplicaSet to
+      add annotations with the vulnerability counts. The Trivy Operator
+      reports at the ReplicaSet level, not the Pod level.
+
+      KNOWN LIMITATION (Kyverno 1.18): The background controller does not
+      inject policy variables into targetMatchConstraints.expression during
+      UpdateRequest processing. This causes the mutateExisting flow to fail
+      with "undefined field" errors. Use the non-CEL variant
+      (kyverno-label-vulnerable-pods.yaml) until this is resolved upstream.
+      See: https://github.com/kyverno/kyverno/issues
+spec:
+  evaluation:
+    admission:
+      enabled: true
+    mutateExisting:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ['aquasecurity.github.io']
+        apiVersions: ['v1alpha1']
+        operations: ['CREATE', 'UPDATE']
+        resources: ['vulnerabilityreports']
+  matchConditions:
+    - name: exclude-system-namespaces
+      expression: >-
+        !(object.metadata.namespace in ['kube-system', 'kube-public', 'trivy-system', 'kyverno'])
+    - name: report-is-for-replicaset
+      expression: >-
+        has(object.metadata.labels) &&
+        'trivy-operator.resource.kind' in object.metadata.labels &&
+        object.metadata.labels['trivy-operator.resource.kind'] == 'ReplicaSet'
+  variables:
+    - name: targetName
+      expression: "object.metadata.labels['trivy-operator.resource.name']"
+    - name: targetNamespace
+      expression: "object.metadata.namespace"
+    - name: criticalCount
+      expression: "string(object.report.summary.criticalCount)"
+    - name: highCount
+      expression: "string(object.report.summary.highCount)"
+  targetMatchConstraints:
+    expression: >-
+      resource.Get("apps/v1", "replicasets", variables.targetNamespace, variables.targetName)
+    resourceRules:
+      - apiGroups: ['apps']
+        apiVersions: ['v1']
+        operations: ['UPDATE']
+        resources: ['replicasets']
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: |
+          Object{
+            metadata: Object.metadata{
+              annotations: {
+                "security.scan/critical-count": variables.criticalCount,
+                "security.scan/high-count": variables.highCount
+              }
+            }
+          }

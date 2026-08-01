@@ -1,0 +1,70 @@
+# Pod with both cost annotations - should not be changed
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-both-annotations
+  namespace: production
+  annotations:
+    comp.department: "sales"
+    comp.costcenter: "CC0001"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod without any cost annotations - should get both from namespace
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-no-annotations
+  namespace: production
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod with department but no costcenter - should get costcenter from namespace
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-has-department
+  namespace: production
+  annotations:
+    comp.department: "ict"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod with costcenter but no department - should get department from namespace
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-has-costcenter
+  namespace: production
+  annotations:
+    comp.costcenter: "CC0001"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod in kube-system - should not be mutated
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-kube-system
+  namespace: kube-system
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Namespace with cost annotations (used as context for resource.Get)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: production
+  annotations:
+    comp.department: "logistics"
+    comp.costcenter: "CC9000"
