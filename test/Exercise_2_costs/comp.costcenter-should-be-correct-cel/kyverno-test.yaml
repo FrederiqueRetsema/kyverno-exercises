@@ -1,0 +1,58 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: comp-costcenter-should-be-correct-cel
+policies:
+  - ../../../Exercise_2_costs/kyverno-comp.cost-center-should-be-correct-cel.yaml
+resources:
+  - resources.yaml
+results:
+  # Valid costcenter CC0001 - should pass
+  - policy: comp-costcenter-should-be-correct-cel
+    isValidatingPolicy: true
+    resources:
+      - pod-valid-costcenter
+    kind: Pod
+    result: pass
+  # Invalid costcenter CC9999 - should fail
+  - policy: comp-costcenter-should-be-correct-cel
+    isValidatingPolicy: true
+    resources:
+      - pod-invalid-costcenter
+    kind: Pod
+    result: fail
+  # Missing annotation - should fail
+  - policy: comp-costcenter-should-be-correct-cel
+    isValidatingPolicy: true
+    resources:
+      - pod-no-costcenter
+    kind: Pod
+    result: fail
+  # kube-system namespace - should be skipped by matchCondition
+  - policy: comp-costcenter-should-be-correct-cel
+    isValidatingPolicy: true
+    resources:
+      - pod-kube-system
+    kind: Pod
+    result: skip
+  # Valid costcenter CC5020 - should pass
+  - policy: comp-costcenter-should-be-correct-cel
+    isValidatingPolicy: true
+    resources:
+      - pod-cc5020
+    kind: Pod
+    result: pass
+  # Valid costcenter CC7102 - should pass
+  - policy: comp-costcenter-should-be-correct-cel
+    isValidatingPolicy: true
+    resources:
+      - pod-cc7102
+    kind: Pod
+    result: pass
+  # Valid costcenter CC9000 - should pass
+  - policy: comp-costcenter-should-be-correct-cel
+    isValidatingPolicy: true
+    resources:
+      - pod-cc9000
+    kind: Pod
+    result: pass

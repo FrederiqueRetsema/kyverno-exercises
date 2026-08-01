@@ -1,0 +1,30 @@
+# NOTE: VulnerabilityReport resources cannot be tested offline with CEL
+# MutatingPolicy because the Kyverno CLI cannot resolve custom resource
+# GVK-to-GVR mappings (aquasecurity.github.io/v1alpha1) without a live cluster.
+#
+# For live cluster testing, deploy the Trivy Operator CRDs and use:
+#   kyverno test . --cluster
+#
+# Example VulnerabilityReport for reference:
+#
+# apiVersion: aquasecurity.github.io/v1alpha1
+# kind: VulnerabilityReport
+# metadata:
+#   name: replicaset-nginx-7bf8c77b5b-nginx
+#   namespace: production
+#   labels:
+#     trivy-operator.resource.kind: ReplicaSet
+#     trivy-operator.resource.name: nginx-7bf8c77b5b
+# report:
+#   summary:
+#     criticalCount: 3
+#     highCount: 12
+---
+# Placeholder resource (not matched by the policy)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: placeholder
+  namespace: default
+data:
+  note: "Actual VulnerabilityReport testing requires a live cluster"

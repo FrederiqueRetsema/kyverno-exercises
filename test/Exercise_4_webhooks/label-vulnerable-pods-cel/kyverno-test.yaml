@@ -1,0 +1,19 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: label-vulnerable-pods-cel
+policies:
+  - ../../../Exercise_4_webhooks/kyverno-label-vulnerable-pods-cel.yaml
+resources:
+  - resources.yaml
+# NOTE: This CEL MutatingPolicy references custom resources
+# (aquasecurity.github.io/v1alpha1 VulnerabilityReports) in matchConstraints.
+# The Kyverno CLI cannot resolve custom resource GVK-to-GVR mappings offline,
+# so full testing requires a live cluster with the Trivy Operator CRDs installed.
+#
+# The policy:
+# - Triggers on VulnerabilityReport CREATE/UPDATE
+# - Skips reports in system namespaces
+# - Skips reports not targeting a ReplicaSet
+# - Mutates the target ReplicaSet with security.scan annotations
+results: []

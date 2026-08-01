@@ -1,0 +1,27 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: mutate-cost-annotations-from-namespace-cel
+policies:
+  - ../../../Exercise_2_costs/kyverno-mutate-cost-annotations-cel.yaml
+resources:
+  - resources.yaml
+variables: variables.yaml
+results:
+  # Pod with both annotations - no mutation needed
+  - policy: mutate-cost-annotations-from-namespace-cel
+    isMutatingPolicy: true
+    resources:
+      - pod-both-annotations
+    kind: Pod
+    result: pass
+  # Pod in kube-system - should be skipped by matchCondition
+  - policy: mutate-cost-annotations-from-namespace-cel
+    isMutatingPolicy: true
+    resources:
+      - pod-kube-system
+    kind: Pod
+    result: skip
+  # NOTE: Full mutation tests (verifying annotations are copied from namespace)
+  # require a live cluster because the Kyverno CLI does not populate
+  # namespaceObject for CEL policies in offline mode.

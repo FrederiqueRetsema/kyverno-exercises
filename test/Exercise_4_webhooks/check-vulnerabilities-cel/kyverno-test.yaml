@@ -1,0 +1,38 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: check-image-vulnerabilities-cel
+policies:
+  - ../../../Exercise_4_webhooks/kyverno-check-vulnerabilities-cel.yaml
+resources:
+  - resources.yaml
+results:
+  # Pod with ownerRef to ReplicaSet in production - errors because
+  # the CLI cannot make resource.List calls (no cluster available)
+  - policy: check-image-vulnerabilities-cel
+    isValidatingPolicy: true
+    resources:
+      - pod-with-critical-vulns
+    kind: Pod
+    result: error
+  # Pod in kube-system - skipped (matchCondition excludes namespace)
+  - policy: check-image-vulnerabilities-cel
+    isValidatingPolicy: true
+    resources:
+      - pod-kube-system
+    kind: Pod
+    result: skip
+  # Standalone pod (no ownerReferences) - skipped
+  - policy: check-image-vulnerabilities-cel
+    isValidatingPolicy: true
+    resources:
+      - standalone-pod
+    kind: Pod
+    result: skip
+  # Pod owned by DaemonSet (not ReplicaSet) - skipped
+  - policy: check-image-vulnerabilities-cel
+    isValidatingPolicy: true
+    resources:
+      - pod-owned-by-daemonset
+    kind: Pod
+    result: skip

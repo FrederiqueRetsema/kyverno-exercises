@@ -21,6 +21,20 @@
   Trivy. You can automatically respond to new resources by adding
   `scanJobsOnNewWorkload: true` to the helm settings.
 
+  ```bash
+  # Add the Aqua Security Helm repo
+  helm repo add aqua https://aquasecurity.github.io/helm-charts/
+  helm repo update
+
+  # Install the Trivy Operator with auto-scanning on new workloads
+  helm upgrade --install trivy-operator aqua/trivy-operator \
+  --create-namespace -n trivy-system \
+  -f Exercise_4_webhooks/trivy-operator-values.yaml
+
+  # The trivy deployment only works when a configmap is changed:
+kubectl patch configmap trivy-operator-trivy-config -n trivy-system --type=merge -p '{"data":{"trivy.dbRepository":"ghcr.io/aquasecurity/trivy-db","trivy.javaDbRepository":"ghcr.io/aquasecurity/trivy-java-db","trivy.repository":"ghcr.io/aquasecurity/trivy"}}'
+  ```
+
   From the Kyverno-part we need one change in permissions:
 
   `kyverno-background-controller-rbac.yaml`: more permissions are needed to
@@ -42,6 +56,31 @@
  
    * When you start a new deployment, it can take a few minutes before
      the labels are added.
+
+   * For the CEL based policies: they work, but cannot be tested with `kyverno test`
+     (yet). 
+
+   * To test this, you can use the following command: the replicaset
+     of this deployment should get annotations:
+
+     ```
+     kubectl create deployment --image nginx my-deployment -n new-ns-2
+     ```
+
+     You might have to wait some time before the trivy operator scans
+     the replicaset and the annotations are applied. You can use the
+     following commands to check if everything runs fine:
+
+     ```bash
+     # Check if vulnerability scans fail:
+     kubectl get pods -n trivy-system
+
+     # Check which vulnerability scans are completed:
+     kubectl get vulnerabilityreport -A
+
+     # Check if something is going wrong with the mutation policy:
+     kubectl get updaterequests -A
+     ```
 
 * __Show the Kyverno UI to see which resources are valid and which resources__
   __are not.__

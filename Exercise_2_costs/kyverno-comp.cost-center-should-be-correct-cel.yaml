@@ -1,0 +1,41 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: comp-costcenter-should-be-correct-cel
+  annotations:
+    policies.kyverno.io/title: Comp.costcenter should be correct (CEL)
+    policies.kyverno.io/category: Cost Management
+    policies.kyverno.io/description: >-
+      CEL-based version. Validates that resources have the comp.costcenter
+      annotation and that its value is one of: CC0001, CC5020, CC7102, CC9000.
+spec:
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: ['v1']
+        operations: ['CREATE', 'UPDATE']
+        resources: ['pods', 'services']
+      - apiGroups: ['apps']
+        apiVersions: ['v1']
+        operations: ['CREATE', 'UPDATE']
+        resources: ['deployments']
+  matchConditions:
+    - name: exclude-system-namespaces
+      expression: >-
+        !(object.metadata.namespace in ['kube-system', 'default', 'kube-public', 'kyverno', 'trivy-system', 'policy-reporter', 'trivy-system'])
+  validations:
+    - message: "comp.costcenter annotation is required"
+      expression: >-
+        has(object.metadata.annotations) &&
+        'comp.costcenter' in object.metadata.annotations &&
+        object.metadata.annotations['comp.costcenter'] != ''
+    - message: "comp.costcenter must be one of: CC0001, CC5020, CC7102, CC9000"
+      expression: >-
+        !has(object.metadata.annotations) ||
+        !('comp.costcenter' in object.metadata.annotations) ||
+        object.metadata.annotations['comp.costcenter'] in ['CC0001', 'CC5020', 'CC7102', 'CC9000']

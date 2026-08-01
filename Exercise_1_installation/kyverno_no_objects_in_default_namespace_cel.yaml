@@ -14,6 +14,12 @@ spec:
   evaluation:
     background:
       enabled: true
+  matchConditions:
+    - name: exclude-apiserver
+      expression: >-
+        !has(object.metadata.labels) ||
+        !has(object.metadata.labels.component) ||
+        object.metadata.labels.component != 'apiserver'
   matchConstraints:
     resourceRules:
       - apiGroups: ['']

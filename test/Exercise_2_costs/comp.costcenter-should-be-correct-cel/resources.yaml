@@ -1,0 +1,88 @@
+# Pod with valid costcenter CC0001 - should PASS
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-valid-costcenter
+  namespace: production
+  annotations:
+    comp.costcenter: "CC0001"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod with invalid costcenter CC9999 - should FAIL
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-invalid-costcenter
+  namespace: production
+  annotations:
+    comp.costcenter: "CC9999"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod without costcenter annotation - should FAIL
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-no-costcenter
+  namespace: production
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod in kube-system - should be SKIPPED (matchCondition excludes)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-kube-system
+  namespace: kube-system
+  annotations:
+    comp.costcenter: "INVALID"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod with costcenter CC5020 - should PASS
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-cc5020
+  namespace: production
+  annotations:
+    comp.costcenter: "CC5020"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod with costcenter CC7102 - should PASS
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-cc7102
+  namespace: production
+  annotations:
+    comp.costcenter: "CC7102"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod with costcenter CC9000 - should PASS
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-cc9000
+  namespace: production
+  annotations:
+    comp.costcenter: "CC9000"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
