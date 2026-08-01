@@ -1,0 +1,29 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: no-objects-in-default-namespace-cel
+  annotations:
+    policies.kyverno.io/title: No objects in default namespace (CEL)
+    policies.kyverno.io/category: Best Practices
+    policies.kyverno.io/description: >-
+      CEL-based version of the no-objects-in-default-namespace policy.
+      Prevents creating Pods, Services, and Deployments in the default namespace.
+spec:
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: ['v1']
+        operations: ['CREATE', 'UPDATE']
+        resources: ['pods', 'services']
+      - apiGroups: ['apps']
+        apiVersions: ['v1']
+        operations: ['CREATE', 'UPDATE']
+        resources: ['deployments']
+  validations:
+    - message: "Don't add resources to the default namespace"
+      expression: "object.metadata.namespace != 'default'"

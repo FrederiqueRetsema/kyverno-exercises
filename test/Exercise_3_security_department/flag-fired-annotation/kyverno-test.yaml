@@ -1,0 +1,51 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: flag-you-will-be-fired-too-annotation
+policies:
+  - ../../../Exercise_3_security_department/kyverno-flag-fired-annotation.yaml
+resources:
+  - resources.yaml
+results:
+  # Pod with the malicious annotation - should fail
+  - policy: flag-you-will-be-fired-too-annotation
+    rule: flag-fired-annotation-pods
+    resources:
+      - production/pod-with-fired-annotation
+    kind: Pod
+    result: fail
+  # Pod without the annotation - should pass
+  - policy: flag-you-will-be-fired-too-annotation
+    rule: flag-fired-annotation-pods
+    resources:
+      - production/pod-without-annotation
+    kind: Pod
+    result: pass
+  # Service with the annotation - should fail
+  - policy: flag-you-will-be-fired-too-annotation
+    rule: flag-fired-annotation-pods
+    resources:
+      - production/svc-with-fired-annotation
+    kind: Service
+    result: fail
+  # Service without the annotation - should pass
+  - policy: flag-you-will-be-fired-too-annotation
+    rule: flag-fired-annotation-pods
+    resources:
+      - production/svc-without-annotation
+    kind: Service
+    result: pass
+  # ConfigMap with the annotation - should fail
+  - policy: flag-you-will-be-fired-too-annotation
+    rule: flag-fired-annotation-pods
+    resources:
+      - production/cm-with-fired-annotation
+    kind: ConfigMap
+    result: fail
+  # Pod with other annotations - should pass
+  - policy: flag-you-will-be-fired-too-annotation
+    rule: flag-fired-annotation-pods
+    resources:
+      - production/pod-other-annotations
+    kind: Pod
+    result: pass

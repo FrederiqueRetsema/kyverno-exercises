@@ -1,0 +1,39 @@
+# Target ReplicaSet for the critical vulns report
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: nginx-7bf8c77b5b
+  namespace: production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.21
+---
+# Target ReplicaSet for the safe app report
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: safe-app-6d6fb7ddd9
+  namespace: production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: safe-app
+  template:
+    metadata:
+      labels:
+        app: safe-app
+    spec:
+      containers:
+      - name: app
+        image: alpine:3.18

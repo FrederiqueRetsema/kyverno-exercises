@@ -1,0 +1,42 @@
+# Pod with ownerReference to a ReplicaSet - has critical vulns
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-with-critical-vulns
+  namespace: production
+  ownerReferences:
+  - apiVersion: apps/v1
+    kind: ReplicaSet
+    name: nginx-7bf8c77b5b
+    uid: "12345678-1234-1234-1234-123456789abc"
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.21
+---
+# Pod in kube-system - should be skipped
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-kube-system
+  namespace: kube-system
+  ownerReferences:
+  - apiVersion: apps/v1
+    kind: ReplicaSet
+    name: coredns-5d78c9869d
+    uid: "12345678-1234-1234-1234-123456789jkl"
+spec:
+  containers:
+  - name: coredns
+    image: coredns:1.10
+---
+# Pod without ownerReferences (standalone) - should be skipped
+apiVersion: v1
+kind: Pod
+metadata:
+  name: standalone-pod
+  namespace: production
+spec:
+  containers:
+  - name: debug
+    image: busybox:latest

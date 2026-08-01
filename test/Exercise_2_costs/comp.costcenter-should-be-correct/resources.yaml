@@ -1,0 +1,89 @@
+# Pod with valid costcenter - should PASS both rules
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-valid-costcenter
+  namespace: production
+  annotations:
+    comp.department: "ict"
+    comp.costcenter: "CC0001"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod with invalid costcenter - should PASS presence, FAIL correctness
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-invalid-costcenter
+  namespace: production
+  annotations:
+    comp.department: "ict"
+    comp.costcenter: "CC9999"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod without costcenter annotation - should FAIL presence, SKIP correctness
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-no-costcenter
+  namespace: production
+  annotations:
+    comp.department: "ict"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod in kube-system - should SKIP both rules
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-kube-system
+  namespace: kube-system
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-new20
+  namespace: new20
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod with costcenter CC5020 - should PASS both rules
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-cc5020
+  namespace: production
+  annotations:
+    comp.department: "marketing"
+    comp.costcenter: "CC5020"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod with costcenter CC7102 - should PASS both rules
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-cc7102
+  namespace: production
+  annotations:
+    comp.department: "logistics"
+    comp.costcenter: "CC7102"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest

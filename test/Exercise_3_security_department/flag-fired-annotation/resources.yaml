@@ -1,0 +1,73 @@
+# Pod with the malicious annotation - should FAIL
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-with-fired-annotation
+  namespace: production
+  annotations:
+    you_will_be_fired_too: "true"
+spec:
+  containers:
+  - name: nginx
+    image: nginx:latest
+---
+# Pod without the annotation - should PASS
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-without-annotation
+  namespace: production
+spec:
+  containers:
+  - name: nginx
+    image: nginx:latest
+---
+# Service with the annotation - should FAIL
+apiVersion: v1
+kind: Service
+metadata:
+  name: svc-with-fired-annotation
+  namespace: production
+  annotations:
+    you_will_be_fired_too: "true"
+spec:
+  selector:
+    app: test
+  ports:
+  - port: 80
+---
+# Service without the annotation - should PASS
+apiVersion: v1
+kind: Service
+metadata:
+  name: svc-without-annotation
+  namespace: production
+spec:
+  selector:
+    app: test
+  ports:
+  - port: 80
+---
+# ConfigMap with the annotation - should FAIL
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cm-with-fired-annotation
+  namespace: production
+  annotations:
+    you_will_be_fired_too: "true"
+data:
+  key: value
+---
+# Pod with other annotations but not the malicious one - should PASS
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-other-annotations
+  namespace: production
+  annotations:
+    app.kubernetes.io/name: "myapp"
+spec:
+  containers:
+  - name: nginx
+    image: nginx:latest

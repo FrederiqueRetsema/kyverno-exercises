@@ -1,0 +1,26 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: deny-nginx-1-31-cel
+  annotations:
+    policies.kyverno.io/title: Flag nginx 1.31 images (CEL)
+    policies.kyverno.io/category: Security
+    policies.kyverno.io/description: >-
+      CEL-based version of the deny-nginx-1.31 policy. Flags Pods that use
+      nginx version 1.31 which has a known bug.
+spec:
+  validationActions:
+    - Audit
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: ['v1']
+        operations: ['CREATE', 'UPDATE']
+        resources: ['pods']
+  validations:
+    - message: "Image nginx:1.31 has a known bug. Please upgrade to a newer version."
+      expression: >-
+        object.spec.containers.all(c, !c.image.startsWith('nginx:1.31'))

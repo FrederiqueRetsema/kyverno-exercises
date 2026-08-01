@@ -1,0 +1,15 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Values
+metadata:
+  name: values
+policies:
+  - name: check-image-vulnerabilities
+    rules:
+      - name: deny-critical-vulnerabilities
+        values:
+          replicaSetName: nginx-7bf8c77b5b
+          vulnerabilityReports: '[{"report":{"summary":{"criticalCount":3,"highCount":12,"mediumCount":45,"lowCount":78}}}]'
+      - name: deny-high-vulnerabilities-above-threshold
+        values:
+          replicaSetName: nginx-7bf8c77b5b
+          vulnerabilityReports: '[{"report":{"summary":{"criticalCount":3,"highCount":12,"mediumCount":45,"lowCount":78}}}]'

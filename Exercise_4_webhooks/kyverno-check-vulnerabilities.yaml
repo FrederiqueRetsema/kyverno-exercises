@@ -1,0 +1,112 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: check-image-vulnerabilities
+  annotations:
+    policies.kyverno.io/title: Check Image Vulnerabilities via Trivy Operator
+    policies.kyverno.io/category: Security
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Checks Pods for critical or high vulnerabilities by looking up VulnerabilityReports
+      created by the Trivy Operator. Since the operator reports at the ReplicaSet level,
+      this policy resolves the Pod's owning ReplicaSet to find matching reports.
+      Runs in background mode to continuously evaluate existing workloads.
+    pod-policies.kyverno.io/autogen-controllers: none
+spec:
+  background: true
+  failurePolicy: Ignore
+  rules:
+  - name: deny-critical-vulnerabilities
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+          operations:
+          - CREATE
+          - UPDATE
+    preconditions:
+      all:
+      - key: "{{ request.object.metadata.namespace }}"
+        operator: AnyNotIn
+        value:
+        - kube-system
+        - kube-public
+        - trivy-system
+        - kyverno
+      - key: "{{ request.object.metadata.ownerReferences || '[]' | length(@) }}"
+        operator: GreaterThan
+        value: 0
+      - key: "{{ request.object.metadata.ownerReferences[0].kind || '' }}"
+        operator: Equals
+        value: "ReplicaSet"
+    context:
+    - name: replicaSetName
+      variable:
+        jmesPath: "request.object.metadata.ownerReferences[0].name"
+    - name: vulnerabilityReports
+      apiCall:
+        urlPath: "/apis/aquasecurity.github.io/v1alpha1/namespaces/{{request.object.metadata.namespace}}/vulnerabilityreports"
+        jmesPath: "items[?metadata.labels.\"trivy-operator.resource.name\" == '{{ replicaSetName }}']"
+    - name: criticalCount
+      variable:
+        jmesPath: "vulnerabilityReports[].report.summary.criticalCount || `[0]` | sum(@)"
+    validate:
+      failureAction: Audit
+      message: >-
+        Image(s) in Pod {{ request.object.metadata.name }} (ReplicaSet {{ replicaSetName }})
+        have critical vulnerabilities. Check VulnerabilityReports in namespace
+        {{ request.object.metadata.namespace }} for details.
+      deny:
+        conditions:
+          any:
+          - key: "{{ criticalCount }}"
+            operator: GreaterThan
+            value: 0
+
+  - name: deny-high-vulnerabilities-above-threshold
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+          operations:
+          - CREATE
+          - UPDATE
+    preconditions:
+      all:
+      - key: "{{ request.object.metadata.namespace }}"
+        operator: AnyNotIn
+        value:
+        - kube-system
+        - kube-public
+        - trivy-system
+        - kyverno
+      - key: "{{ request.object.metadata.ownerReferences || '[]' | length(@) }}"
+        operator: GreaterThan
+        value: 0
+      - key: "{{ request.object.metadata.ownerReferences[0].kind || '' }}"
+        operator: Equals
+        value: "ReplicaSet"
+    context:
+    - name: replicaSetName
+      variable:
+        jmesPath: "request.object.metadata.ownerReferences[0].name"
+    - name: vulnerabilityReports
+      apiCall:
+        urlPath: "/apis/aquasecurity.github.io/v1alpha1/namespaces/{{request.object.metadata.namespace}}/vulnerabilityreports"
+        jmesPath: "items[?metadata.labels.\"trivy-operator.resource.name\" == '{{ replicaSetName }}']"
+    - name: highCount
+      variable:
+        jmesPath: "vulnerabilityReports[].report.summary.highCount || `[0]` | sum(@)"
+    validate:
+      failureAction: Audit
+      message: >-
+        Image(s) in Pod {{ request.object.metadata.name }} (ReplicaSet {{ replicaSetName }})
+        have more than 5 high-severity vulnerabilities. Review and update the images.
+      deny:
+        conditions:
+          any:
+          - key: "{{ highCount }}"
+            operator: GreaterThan
+            value: 5

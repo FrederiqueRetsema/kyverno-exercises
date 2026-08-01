@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: test-namespace-limitrange
+  namespace: test-namespace
+spec:
+  limits:
+  - default:
+      cpu: 500m
+      memory: 500Mi
+    defaultRequest:
+      cpu: 500m
+      memory: 500Mi
+    max:
+      cpu: "1"
+      memory: 1024Mi
+    min:
+      cpu: 100m
+      memory: 100Mi
+    type: Container
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: test-namespace-resourcequota
+  namespace: test-namespace
+spec:
+  hard:
+    limits.cpu: "2"
+    limits.memory: 2Gi
+    requests.cpu: "2"
+    requests.memory: 2Gi

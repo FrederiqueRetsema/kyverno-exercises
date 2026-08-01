@@ -1,0 +1,17 @@
+# Regular namespace - should trigger generation
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: test-namespace
+---
+# kube-system namespace - should be skipped by preconditions
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kube-system
+---
+# default namespace - should be skipped by preconditions
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: default

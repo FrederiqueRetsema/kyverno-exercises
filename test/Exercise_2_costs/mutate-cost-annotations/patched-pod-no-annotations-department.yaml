@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-no-annotations
+  namespace: production
+  annotations:
+    comp.costcenter: "CC9000"
+    comp.department: "logistics"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest

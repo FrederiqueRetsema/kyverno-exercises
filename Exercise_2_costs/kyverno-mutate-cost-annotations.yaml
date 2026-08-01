@@ -1,0 +1,68 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: mutate-cost-annotations-from-namespace
+spec:
+  background: false
+  rules:
+  - name: add-department-from-namespace
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+          - Service
+          - Deployment
+          # for now
+    preconditions:
+      all:
+      - key: "{{ request.object.metadata.namespace }}"
+        operator: AnyNotIn
+        value:
+        - kube-system
+        - default
+        - kube-public
+        - kyverno
+      - key: "{{ request.object.metadata.annotations.\"comp.department\" || '' }}"
+        operator: Equals
+        value: ""
+    context:
+    - name: namespaceDepartment
+      apiCall:
+        urlPath: "/api/v1/namespaces/{{ request.object.metadata.namespace }}"
+        jmesPath: "metadata.annotations.\"comp.department\" || ''"
+    mutate:
+      patchStrategicMerge:
+        metadata:
+          annotations:
+            comp.department: "{{ namespaceDepartment }}"
+  - name: add-costcenter-from-namespace
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+          - Service
+          - Deployment
+    preconditions:
+      all:
+      - key: "{{ request.object.metadata.namespace }}"
+        operator: AnyNotIn
+        value:
+        - kube-system
+        - default
+        - kube-public
+        - kyverno
+      - key: "{{ request.object.metadata.annotations.\"comp.costcenter\" || '' }}"
+        operator: Equals
+        value: ""
+    context:
+    - name: namespaceCostcenter
+      apiCall:
+        urlPath: "/api/v1/namespaces/{{ request.object.metadata.namespace }}"
+        jmesPath: "metadata.annotations.\"comp.costcenter\" || ''"
+    mutate:
+      patchStrategicMerge:
+        metadata:
+          annotations:
+            comp.costcenter: "{{ namespaceCostcenter }}"

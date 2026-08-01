@@ -1,0 +1,75 @@
+# VulnerabilityReport for a ReplicaSet with critical vulns
+apiVersion: aquasecurity.github.io/v1alpha1
+kind: VulnerabilityReport
+metadata:
+  name: replicaset-nginx-7bf8c77b5b-nginx
+  namespace: production
+  labels:
+    trivy-operator.resource.kind: ReplicaSet
+    trivy-operator.resource.name: nginx-7bf8c77b5b
+    trivy-operator.resource.namespace: production
+    trivy-operator.container.name: nginx
+report:
+  summary:
+    criticalCount: 3
+    highCount: 12
+    mediumCount: 45
+    lowCount: 78
+    unknownCount: 0
+---
+# VulnerabilityReport for a ReplicaSet with no critical vulns
+apiVersion: aquasecurity.github.io/v1alpha1
+kind: VulnerabilityReport
+metadata:
+  name: replicaset-safe-app-6d6fb7ddd9-app
+  namespace: production
+  labels:
+    trivy-operator.resource.kind: ReplicaSet
+    trivy-operator.resource.name: safe-app-6d6fb7ddd9
+    trivy-operator.resource.namespace: production
+    trivy-operator.container.name: app
+report:
+  summary:
+    criticalCount: 0
+    highCount: 0
+    mediumCount: 2
+    lowCount: 5
+    unknownCount: 0
+---
+# VulnerabilityReport in trivy-system (should be skipped)
+apiVersion: aquasecurity.github.io/v1alpha1
+kind: VulnerabilityReport
+metadata:
+  name: replicaset-trivy-operator-abc123-scanner
+  namespace: trivy-system
+  labels:
+    trivy-operator.resource.kind: ReplicaSet
+    trivy-operator.resource.name: trivy-operator-abc123
+    trivy-operator.resource.namespace: trivy-system
+    trivy-operator.container.name: scanner
+report:
+  summary:
+    criticalCount: 1
+    highCount: 3
+    mediumCount: 10
+    lowCount: 20
+    unknownCount: 0
+---
+# VulnerabilityReport for a Deployment (not ReplicaSet) - should be skipped
+apiVersion: aquasecurity.github.io/v1alpha1
+kind: VulnerabilityReport
+metadata:
+  name: deployment-myapp-container
+  namespace: production
+  labels:
+    trivy-operator.resource.kind: Deployment
+    trivy-operator.resource.name: myapp
+    trivy-operator.resource.namespace: production
+    trivy-operator.container.name: container
+report:
+  summary:
+    criticalCount: 5
+    highCount: 20
+    mediumCount: 30
+    lowCount: 40
+    unknownCount: 0

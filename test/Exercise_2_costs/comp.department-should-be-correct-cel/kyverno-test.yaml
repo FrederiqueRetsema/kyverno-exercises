@@ -1,0 +1,51 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: comp-department-should-be-correct-cel
+policies:
+  - ../../../Exercise_2_costs/kyverno-comp.department-should-be-correct-cel.yaml
+resources:
+  - resources.yaml
+results:
+  # Valid department "ict" - should pass
+  - policy: comp-department-should-be-correct-cel
+    isValidatingPolicy: true
+    resources:
+      - pod-valid-department
+    kind: Pod
+    result: pass
+  # Invalid department "finance" - should fail
+  - policy: comp-department-should-be-correct-cel
+    isValidatingPolicy: true
+    resources:
+      - pod-invalid-department
+    kind: Pod
+    result: fail
+  # Missing annotation - should fail
+  - policy: comp-department-should-be-correct-cel
+    isValidatingPolicy: true
+    resources:
+      - pod-no-department
+    kind: Pod
+    result: fail
+  # kube-system namespace - should be skipped by matchCondition
+  - policy: comp-department-should-be-correct-cel
+    isValidatingPolicy: true
+    resources:
+      - pod-kube-system
+    kind: Pod
+    result: skip
+  # Valid department "marketing" - should pass
+  - policy: comp-department-should-be-correct-cel
+    isValidatingPolicy: true
+    resources:
+      - pod-marketing
+    kind: Pod
+    result: pass
+  # Valid department "logistics" - should pass
+  - policy: comp-department-should-be-correct-cel
+    isValidatingPolicy: true
+    resources:
+      - pod-logistics
+    kind: Pod
+    result: pass

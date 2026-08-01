@@ -1,0 +1,75 @@
+# Pod with valid department "ict" - should PASS
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-valid-department
+  namespace: production
+  annotations:
+    comp.department: "ict"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod with invalid department "finance" - should FAIL
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-invalid-department
+  namespace: production
+  annotations:
+    comp.department: "finance"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod without department annotation - should FAIL
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-no-department
+  namespace: production
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod in kube-system - should be SKIPPED (matchCondition excludes)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-kube-system
+  namespace: kube-system
+  annotations:
+    comp.department: "invalid"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod with "marketing" department - should PASS
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-marketing
+  namespace: production
+  annotations:
+    comp.department: "marketing"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod with "logistics" department - should PASS
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-logistics
+  namespace: production
+  annotations:
+    comp.department: "logistics"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest

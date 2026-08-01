@@ -1,0 +1,45 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: label-vulnerable-pods
+  annotations:
+    policies.kyverno.io/title: Label Pods with Vulnerability Status
+    policies.kyverno.io/category: Security
+    policies.kyverno.io/description: >-
+      When a VulnerabilityReport is created or updated by the Trivy Operator,
+      this policy mutates the corresponding ReplicaSet to add labels with the
+      vulnerability counts. These labels propagate to Pods on next rollout.
+      The Trivy Operator reports at the ReplicaSet level, not the Pod level.
+spec:
+  background: false
+  mutateExistingOnPolicyUpdate: true
+  rules:
+  - name: label-replicaset-on-vuln-report
+    match:
+      any:
+      - resources:
+          kinds:
+          - VulnerabilityReport
+    preconditions:
+      all:
+      - key: "{{ request.object.metadata.namespace }}"
+        operator: AnyNotIn
+        value:
+        - kube-system
+        - kube-public
+        - trivy-system
+        - kyverno
+      - key: "{{ request.object.metadata.labels.\"trivy-operator.resource.kind\" || '' }}"
+        operator: Equals
+        value: "ReplicaSet"
+    mutate:
+      targets:
+      - apiVersion: apps/v1
+        kind: ReplicaSet
+        name: "{{ request.object.metadata.labels.\"trivy-operator.resource.name\" }}"
+        namespace: "{{ request.object.metadata.namespace }}"
+      patchStrategicMerge:
+        metadata:
+          annotations:
+            security.scan/critical-count: "{{ to_string(request.object.report.summary.criticalCount) }}"
+            security.scan/high-count: "{{ to_string(request.object.report.summary.highCount) }}"

@@ -1,0 +1,45 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: no-objects-in-default-namespace-cel
+policies:
+  - ../../../Exercise_1_installation/kyverno_no_objects_in_default_namespace_cel.yaml
+resources:
+  - resources.yaml
+results:
+  - policy: no-objects-in-default-namespace-cel
+    isValidatingPolicy: true
+    resources:
+      - test-pod-default
+    kind: Pod
+    result: fail
+  - policy: no-objects-in-default-namespace-cel
+    isValidatingPolicy: true
+    resources:
+      - test-pod-allowed
+    kind: Pod
+    result: pass
+  - policy: no-objects-in-default-namespace-cel
+    isValidatingPolicy: true
+    resources:
+      - test-service-default
+    kind: Service
+    result: fail
+  - policy: no-objects-in-default-namespace-cel
+    isValidatingPolicy: true
+    resources:
+      - test-service-allowed
+    kind: Service
+    result: pass
+  - policy: no-objects-in-default-namespace-cel
+    isValidatingPolicy: true
+    resources:
+      - test-deployment-default
+    kind: Deployment
+    result: fail
+  - policy: no-objects-in-default-namespace-cel
+    isValidatingPolicy: true
+    resources:
+      - test-deployment-allowed
+    kind: Deployment
+    result: pass

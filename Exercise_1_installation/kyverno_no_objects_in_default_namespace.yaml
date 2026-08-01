@@ -1,0 +1,26 @@
+apiVersion : kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: no-objects-in-default-namespace
+spec:
+  rules:
+  - name: no-objects-in-default-namespace
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+          - Service
+          - Deployment
+          # ...etc...
+    preconditions:
+      any:
+      - key: "{{ request.object.metadata.label.component || '' }}"
+        operator: NotEqual
+        value: apiserver
+    validate:
+      failureAction: Enforce
+      message: "Don't add resources to the default namespace"
+      pattern:
+        metadata:
+          namespace: '!default'

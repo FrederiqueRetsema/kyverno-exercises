@@ -1,0 +1,31 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: deny-nginx-1-31-conditional
+  annotations:
+    policies.kyverno.io/title: Flag nginx 1.31 images (conditional anchor)
+    policies.kyverno.io/category: Security
+    policies.kyverno.io/description: >-
+      Uses a conditional (equality) anchor =(image) to only validate containers
+      that match the nginx:1.31 image pattern. Containers with other images are
+      ignored. This approach selectively checks only relevant containers rather
+      than requiring all containers to not match a pattern.
+      Query results with:
+        kubectl get policyreport -A -o json | jq '.items[] | select(.results != null) | .results[] | select(.policy == "deny-nginx-1-31-conditional" and .result == "fail")'
+spec:
+  background: true
+  rules:
+  - name: deny-nginx-1-31
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+    validate:
+      failureAction: Audit
+      message: >-
+        Image nginx:1.31 has a known bug. Please upgrade to a newer version.
+      pattern:
+        spec:
+          containers:
+          - =(image): "!nginx:1.31*"

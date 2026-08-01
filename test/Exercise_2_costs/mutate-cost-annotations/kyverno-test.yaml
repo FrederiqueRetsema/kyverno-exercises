@@ -1,0 +1,83 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: mutate-cost-annotations-from-namespace
+policies:
+  - ../../../Exercise_2_costs/kyverno-mutate-cost-annotations.yaml
+resources:
+  - resources.yaml
+variables: variables.yaml
+results:
+  # Pod with both annotations - no changes
+  - policy: mutate-cost-annotations-from-namespace
+    rule: add-department-from-namespace
+    resources:
+      - production/pod-both-annotations
+    kind: Pod
+    result: skip
+  # Pod with both annotations - no changes
+  - policy: mutate-cost-annotations-from-namespace
+    rule: add-costcenter-from-namespace
+    resources:
+      - production/pod-both-annotations
+    kind: Pod
+    result: skip
+  # Pod without annotations - department rule mutates
+  - policy: mutate-cost-annotations-from-namespace
+    rule: add-department-from-namespace
+    resources:
+      - production/pod-no-annotations
+    patchedResources: patched-pod-no-annotations-department.yaml
+    kind: Pod
+    result: pass
+  # Pod without annotations - costcenter rule mutates
+  - policy: mutate-cost-annotations-from-namespace
+    rule: add-costcenter-from-namespace
+    resources:
+      - production/pod-no-annotations
+    patchedResources: patched-pod-no-annotations-costcenter.yaml
+    kind: Pod
+    result: pass
+  # Pod with department only - department rule skipped
+  - policy: mutate-cost-annotations-from-namespace
+    rule: add-department-from-namespace
+    resources:
+      - production/pod-has-department
+    kind: Pod
+    result: skip
+  # Pod with department only - costcenter rule mutates
+  - policy: mutate-cost-annotations-from-namespace
+    rule: add-costcenter-from-namespace
+    resources:
+      - production/pod-has-department
+    patchedResources: patched-pod-has-department.yaml
+    kind: Pod
+    result: pass
+  # Pod with costcenter only - department rule mutates
+  - policy: mutate-cost-annotations-from-namespace
+    rule: add-department-from-namespace
+    resources:
+      - production/pod-has-costcenter
+    patchedResources: patched-pod-has-costcenter.yaml
+    kind: Pod
+    result: pass
+  # Pod with costcenter only - costcenter rule skipped
+  - policy: mutate-cost-annotations-from-namespace
+    rule: add-costcenter-from-namespace
+    resources:
+      - production/pod-has-costcenter
+    kind: Pod
+    result: skip
+  # Pod in kube-system - both rules skipped
+  - policy: mutate-cost-annotations-from-namespace
+    rule: add-department-from-namespace
+    resources:
+      - kube-system/pod-kube-system
+    kind: Pod
+    result: skip
+  - policy: mutate-cost-annotations-from-namespace
+    rule: add-costcenter-from-namespace
+    resources:
+      - kube-system/pod-kube-system
+    kind: Pod
+    result: skip

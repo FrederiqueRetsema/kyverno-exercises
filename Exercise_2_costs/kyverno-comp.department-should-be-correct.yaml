@@ -1,0 +1,70 @@
+apiVersion : kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: comp.department-should-be-correct
+spec:
+  background: true
+  rules:
+  - name: comp.department-should-be-present
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+          - Service
+          - Deployment
+          # ...etc...
+    preconditions:
+      all:
+      - key: "{{ request.object.metadata.namespace }}"
+        operator: AnyNotIn
+        value:
+        - kube-system
+        - default
+        - kube-public
+        - kyverno
+        - trivy-system
+        - policy-reporter
+    validate:
+      failureAction: Enforce
+      message: "Comp.department should be present"
+      pattern:
+        metadata:
+          annotations:
+            comp.department: "?*"
+  - name: comp.department-should-be-correct
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+          - Service
+          - Deployment
+          # ...etc...
+    preconditions:
+      all:
+      - key: "{{ request.object.metadata.namespace }}"
+        operator: AnyNotIn
+        value:
+        - kube-system
+        - default
+        - kube-public
+        - kyverno
+        - trivy-system
+        - policy-reporter
+      - key: "{{ request.object.metadata.annotations.\"comp.department\" || '' }}"
+        operator: NotEquals
+        value: ""
+    validate:
+      failureAction: Enforce
+      message: "comp.department must be one of: ict, marketing, logistics"
+      deny:
+        conditions:
+          all:
+          - key: "{{ request.object.metadata.annotations.\"comp.department\" }}"
+            operator: AnyNotIn
+            value:
+            - ict
+            - sales
+            - marketing
+            - logistics

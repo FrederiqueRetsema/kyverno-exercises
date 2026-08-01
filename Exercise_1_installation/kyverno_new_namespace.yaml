@@ -1,0 +1,72 @@
+apiVersion : kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: new-namespace-add-limitrange-and-requestquota
+spec:
+  rules:
+  - name: add-limitrange
+    match:
+      any:
+      - resources:
+          kinds:
+          - Namespace
+    preconditions:
+      all:
+      - key: "{{ request.object.metadata.name }}"
+        operator: AnyNotIn
+        value:
+        - kube-system
+        - default
+        - kube-public
+        - kyverno
+        - trivy-system
+    generate:
+      synchronize: true
+      apiVersion: v1
+      kind: LimitRange
+      name: '{{ request.object.metadata.name }}-limitrange'
+      namespace: '{{ request.object.metadata.name }}'
+      data:
+        spec:
+          limits:
+          - default:
+              cpu: .5
+              memory: 500Mi
+            defaultRequests:
+              cpu: .5
+              memory: 500Mi
+            max:
+              cpu: 1
+              memory: 1024Mi
+            min:
+              cpu: .1
+              memory: 100Mi
+            type: Container
+  - name: add-resourcequota
+    match:
+      any:
+      - resources:
+          kinds:
+          - Namespace
+    preconditions:
+      all:
+      - key: "{{ request.object.metadata.name }}"
+        operator: AnyNotIn
+        value:
+        - kube-system
+        - default
+        - kube-public
+        - kyverno
+    generate:
+      synchronize: true
+      apiVersion: v1
+      kind: ResourceQuota
+      name: '{{ request.object.metadata.name }}-resourcequota'
+      namespace: '{{ request.object.metadata.name }}'
+      data:
+        spec:
+          hard:
+            limits.cpu: "2"
+            limits.memory: "2Gi"
+            requests.cpu: "2"
+            requests.memory: "2Gi"

@@ -1,0 +1,67 @@
+# Pod using nginx:1.31 - should FAIL
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-nginx-1-31
+  namespace: production
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.31
+---
+# Pod using nginx:1.31.2 (patch version) - should FAIL
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-nginx-1-31-2
+  namespace: production
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.31.2
+---
+# Pod using nginx:1.32 (newer) - should PASS
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-nginx-1-32
+  namespace: production
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.32
+---
+# Pod using nginx:latest - should PASS
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-nginx-latest
+  namespace: production
+spec:
+  containers:
+  - name: nginx
+    image: nginx:latest
+---
+# Pod using a different image entirely - should PASS
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-alpine
+  namespace: production
+spec:
+  containers:
+  - name: app
+    image: alpine:3.18
+---
+# Pod with nginx:1.31 as second container - should FAIL
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-multi-container
+  namespace: production
+spec:
+  containers:
+  - name: app
+    image: alpine:3.18
+  - name: sidecar
+    image: nginx:1.31

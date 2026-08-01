@@ -1,0 +1,51 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: deny-nginx-1-31-conditional
+policies:
+  - ../../../Exercise_3_security_department/kyverno-deny-nginx-1.31-conditional.yaml
+resources:
+  - resources.yaml
+results:
+  # nginx:1.31 exact - should fail
+  - policy: deny-nginx-1-31-conditional
+    rule: deny-nginx-1-31
+    resources:
+      - production/pod-nginx-1-31
+    kind: Pod
+    result: fail
+  # nginx:1.31.2 patch version - should fail
+  - policy: deny-nginx-1-31-conditional
+    rule: deny-nginx-1-31
+    resources:
+      - production/pod-nginx-1-31-2
+    kind: Pod
+    result: fail
+  # nginx:1.32 newer version - should pass
+  - policy: deny-nginx-1-31-conditional
+    rule: deny-nginx-1-31
+    resources:
+      - production/pod-nginx-1-32
+    kind: Pod
+    result: pass
+  # nginx:latest - should pass
+  - policy: deny-nginx-1-31-conditional
+    rule: deny-nginx-1-31
+    resources:
+      - production/pod-nginx-latest
+    kind: Pod
+    result: pass
+  # alpine (different image) - should pass
+  - policy: deny-nginx-1-31-conditional
+    rule: deny-nginx-1-31
+    resources:
+      - production/pod-alpine
+    kind: Pod
+    result: pass
+  # Multi-container with nginx:1.31 as sidecar - should fail
+  - policy: deny-nginx-1-31-conditional
+    rule: deny-nginx-1-31
+    resources:
+      - production/pod-multi-container
+    kind: Pod
+    result: fail

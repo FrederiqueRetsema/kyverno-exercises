@@ -1,0 +1,49 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: new-namespace-add-limitrange-and-requestquota
+policies:
+  - ../../../Exercise_1_installation/kyverno_new_namespace.yaml
+resources:
+  - resources.yaml
+results:
+  # LimitRange generation tests
+  - policy: new-namespace-add-limitrange-and-requestquota
+    rule: add-limitrange
+    resources:
+      - test-namespace
+    kind: Namespace
+    generatedResource: generated-limitrange.yaml
+    result: pass
+  - policy: new-namespace-add-limitrange-and-requestquota
+    rule: add-limitrange
+    resources:
+      - kube-system
+    kind: Namespace
+    result: skip
+  - policy: new-namespace-add-limitrange-and-requestquota
+    rule: add-limitrange
+    resources:
+      - default
+    kind: Namespace
+    result: skip
+  # ResourceQuota generation tests
+  - policy: new-namespace-add-limitrange-and-requestquota
+    rule: add-resourcequota
+    resources:
+      - test-namespace
+    kind: Namespace
+    generatedResource: generated-resourcequota.yaml
+    result: pass
+  - policy: new-namespace-add-limitrange-and-requestquota
+    rule: add-resourcequota
+    resources:
+      - kube-system
+    kind: Namespace
+    result: skip
+  - policy: new-namespace-add-limitrange-and-requestquota
+    rule: add-resourcequota
+    resources:
+      - default
+    kind: Namespace
+    result: skip

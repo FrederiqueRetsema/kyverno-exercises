@@ -1,0 +1,34 @@
+# Helm values for the Trivy Operator
+# See Solution.md for more information
+
+operator:
+  scanJobTTL: 5m
+  scanJobsOnNewWorkload: true
+  scanJobsConcurrentLimit: 3
+  vulnerabilityScannerScanOnlyCurrentRevisions: false
+
+trivy:
+  severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+  dbRepository: ghcr.io/aquasecurity/trivy-db
+  ignoreUnfixed: false
+  resources:
+    requests:
+      cpu: 1
+      memory: 1Gi
+    limits:
+      cpu: 1
+      memory: 1Gi
+
+trivyOperator:
+  configData:
+    trivy.dbRepository: "ghcr.io/aquasecurity/trivy-db"
+
+excludeNamespaces: "kube-system,kube-public,trivy-system"
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi

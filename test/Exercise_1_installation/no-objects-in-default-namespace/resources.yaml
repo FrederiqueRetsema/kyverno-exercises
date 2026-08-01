@@ -1,0 +1,128 @@
+# Pod in default namespace - should FAIL
+apiVersion: v1
+kind: Pod
+metadata:
+  name: test-pod-default
+  namespace: default
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod without namespace - should FAIL
+apiVersion: v1
+kind: Pod
+metadata:
+  name: test-pod-without-namespace
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod in allowed namespace - should PASS
+apiVersion: v1
+kind: Pod
+metadata:
+  name: test-pod-allowed
+  namespace: production
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Service in default namespace - should FAIL
+apiVersion: v1
+kind: Service
+metadata:
+  name: test-service-default
+  namespace: default
+spec:
+  selector:
+    app: test
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+# Service without namespace - should FAIL
+apiVersion: v1
+kind: Service
+metadata:
+  name: test-service-without-namespace
+spec:
+  selector:
+    app: test
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+# Service in allowed namespace - should PASS
+apiVersion: v1
+kind: Service
+metadata:
+  name: test-service-allowed
+  namespace: production
+spec:
+  selector:
+    app: test
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+# Deployment in default namespace - should FAIL
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-deployment-default
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: test
+  template:
+    metadata:
+      labels:
+        app: test
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:latest
+---
+# Deployment in default namespace - should FAIL
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-deployment-without-namespace
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: test
+  template:
+    metadata:
+      labels:
+        app: test
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:latest
+---
+# Deployment in allowed namespace - should PASS
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-deployment-allowed
+  namespace: production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: test
+  template:
+    metadata:
+      labels:
+        app: test
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:latest

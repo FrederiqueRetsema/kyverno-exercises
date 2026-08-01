@@ -1,0 +1,87 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: comp.costcenter-should-be-correct
+policies:
+  - ../../../Exercise_2_costs/kyverno-comp.cost-center-should-be-correct.yaml
+resources:
+  - resources.yaml
+results:
+  # Valid costcenter CC0001 - both rules pass
+  - policy: comp.costcenter-should-be-correct
+    rule: comp.costcenter-should-be-present
+    resources:
+      - production/pod-valid-costcenter
+    kind: Pod
+    result: pass
+  - policy: comp.costcenter-should-be-correct
+    rule: comp.costcenter-should-be-correct
+    resources:
+      - production/pod-valid-costcenter
+    kind: Pod
+    result: pass
+  # Invalid costcenter CC9999 - presence passes, correctness fails
+  - policy: comp.costcenter-should-be-correct
+    rule: comp.costcenter-should-be-present
+    resources:
+      - production/pod-invalid-costcenter
+    kind: Pod
+    result: pass
+  - policy: comp.costcenter-should-be-correct
+    rule: comp.costcenter-should-be-correct
+    resources:
+      - production/pod-invalid-costcenter
+    kind: Pod
+    result: fail
+  # No costcenter annotation - presence fails, correctness skipped
+  - policy: comp.costcenter-should-be-correct
+    rule: comp.costcenter-should-be-present
+    resources:
+      - production/pod-no-costcenter
+    kind: Pod
+    result: fail
+  - policy: comp.costcenter-should-be-correct
+    rule: comp.costcenter-should-be-correct
+    resources:
+      - production/pod-no-costcenter
+    kind: Pod
+    result: skip
+  # kube-system namespace - both rules skipped
+  - policy: comp.costcenter-should-be-correct
+    rule: comp.costcenter-should-be-present
+    resources:
+      - kube-system/pod-kube-system
+    kind: Pod
+    result: skip
+  - policy: comp.costcenter-should-be-correct
+    rule: comp.costcenter-should-be-correct
+    resources:
+      - kube-system/pod-kube-system
+    kind: Pod
+    result: skip
+  # Valid costcenter CC5020 - both rules pass
+  - policy: comp.costcenter-should-be-correct
+    rule: comp.costcenter-should-be-present
+    resources:
+      - production/pod-cc5020
+    kind: Pod
+    result: pass
+  - policy: comp.costcenter-should-be-correct
+    rule: comp.costcenter-should-be-correct
+    resources:
+      - production/pod-cc5020
+    kind: Pod
+    result: pass
+  # Valid costcenter CC7102 - both rules pass
+  - policy: comp.costcenter-should-be-correct
+    rule: comp.costcenter-should-be-present
+    resources:
+      - production/pod-cc7102
+    kind: Pod
+    result: pass
+  - policy: comp.costcenter-should-be-correct
+    rule: comp.costcenter-should-be-correct
+    resources:
+      - production/pod-cc7102
+    kind: Pod
+    result: pass

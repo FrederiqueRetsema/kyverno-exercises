@@ -1,0 +1,28 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: new-namespace-add-limitrange-and-resourcequota-cel
+policies:
+  - ../../../Exercise_1_installation/kyverno_new_namespace_cel.yaml
+resources:
+  - resources.yaml
+results:
+  # test-namespace should trigger generation
+  - policy: new-namespace-add-limitrange-and-resourcequota-cel
+    resources:
+      - test-namespace
+    generatedResource: generated-resources.yaml
+    kind: Namespace
+    result: pass
+  # kube-system should be skipped by matchConditions
+  - policy: new-namespace-add-limitrange-and-resourcequota-cel
+    resources:
+      - kube-system
+    kind: Namespace
+    result: skip
+  # default should be skipped by matchConditions
+  - policy: new-namespace-add-limitrange-and-resourcequota-cel
+    resources:
+      - default
+    kind: Namespace
+    result: skip

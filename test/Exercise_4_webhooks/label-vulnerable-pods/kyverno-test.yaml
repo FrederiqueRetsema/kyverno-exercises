@@ -1,0 +1,34 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: label-vulnerable-pods
+policies:
+  - ../../../Exercise_4_webhooks/kyverno-label-vulnerable-pods.yaml
+resources:
+  - resources.yaml
+targetResources:
+  - target-replicasets.yaml
+results:
+  # VulnerabilityReport with criticals - should mutate the ReplicaSet
+  - policy: label-vulnerable-pods
+    rule: label-replicaset-on-vuln-report
+    resources:
+      - nginx-7bf8c77b5b
+      - safe-app-6d6fb7ddd9
+    patchedResources: patched-replicasets.yaml
+    kind: ReplicaSet
+    result: pass
+  # VulnerabilityReport in trivy-system - skipped by precondition
+  - policy: label-vulnerable-pods
+    rule: label-replicaset-on-vuln-report
+    resources:
+      - replicaset-trivy-operator-abc123-scanner
+    kind: VulnerabilityReport
+    result: skip
+  # VulnerabilityReport for Deployment kind - skipped by precondition
+  - policy: label-vulnerable-pods
+    rule: label-replicaset-on-vuln-report
+    resources:
+      - deployment-myapp-container
+    kind: VulnerabilityReport
+    result: skip

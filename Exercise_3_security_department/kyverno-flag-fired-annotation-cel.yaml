@@ -1,0 +1,39 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: flag-you-will-be-fired-too-annotation-cel
+  annotations:
+    policies.kyverno.io/title: Flag resources with malicious annotation (CEL)
+    policies.kyverno.io/category: Security
+    policies.kyverno.io/description: >-
+      CEL-based version. Flags any resource that has the annotation
+      you_will_be_fired_too: "true" which was added maliciously.
+    pod-policies.kyverno.io/autogen-controllers: none
+spec:
+  validationActions:
+    - Audit
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: ['v1']
+        operations: ['CREATE', 'UPDATE']
+        resources: ['pods', 'services', 'configmaps', 'secrets']
+      - apiGroups: ['apps']
+        apiVersions: ['v1']
+        operations: ['CREATE', 'UPDATE']
+        resources: ['deployments', 'replicasets', 'statefulsets', 'daemonsets']
+      - apiGroups: ['batch']
+        apiVersions: ['v1']
+        operations: ['CREATE', 'UPDATE']
+        resources: ['jobs', 'cronjobs']
+  validations:
+    - message: >-
+        Resource has the malicious annotation you_will_be_fired_too: "true".
+        This annotation was added without authorization and should be removed.
+      expression: >-
+        !has(object.metadata.annotations) ||
+        !('you_will_be_fired_too' in object.metadata.annotations) ||
+        object.metadata.annotations['you_will_be_fired_too'] != 'true'

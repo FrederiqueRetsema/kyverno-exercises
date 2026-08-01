@@ -1,0 +1,13 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Values
+metadata:
+  name: values
+policies:
+  - name: mutate-cost-annotations-from-namespace
+    rules:
+      - name: add-department-from-namespace
+        values:
+          namespaceDepartment: "logistics"
+      - name: add-costcenter-from-namespace
+        values:
+          namespaceCostcenter: "CC9000"

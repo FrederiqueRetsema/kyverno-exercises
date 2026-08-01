@@ -1,0 +1,64 @@
+apiVersion: policies.kyverno.io/v1
+kind: GeneratingPolicy
+metadata:
+  name: new-namespace-add-limitrange-and-resourcequota-cel
+  annotations:
+    policies.kyverno.io/title: Generate LimitRange and ResourceQuota for new namespaces (CEL)
+    policies.kyverno.io/category: Best Practices
+    policies.kyverno.io/description: >-
+      CEL-based version using GeneratingPolicy. When a new namespace is created
+      (excluding system namespaces), generates a LimitRange and ResourceQuota
+      with default resource constraints.
+spec:
+  evaluation:
+    synchronize:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: ['v1']
+        operations: ['CREATE']
+        resources: ['namespaces']
+  matchConditions:
+    - name: exclude-system-namespaces
+      expression: >-
+        !(object.metadata.name in ['kube-system', 'default', 'kube-public', 'kyverno'])
+  variables:
+    - name: nsName
+      expression: 'object.metadata.name'
+  generate:
+    - template:
+        interpolate: cel
+        value: |
+          apiVersion: v1
+          kind: LimitRange
+          metadata:
+            name: (( variables.nsName ))-limitrange
+            namespace: (( variables.nsName ))
+          spec:
+            limits:
+            - default:
+                cpu: 500m
+                memory: 500Mi
+              defaultRequest:
+                cpu: 500m
+                memory: 500Mi
+              max:
+                cpu: "1"
+                memory: 1024Mi
+              min:
+                cpu: 100m
+                memory: 100Mi
+              type: Container
+          ---
+          apiVersion: v1
+          kind: ResourceQuota
+          metadata:
+            name: (( variables.nsName ))-resourcequota
+            namespace: (( variables.nsName ))
+          spec:
+            hard:
+              limits.cpu: "2"
+              limits.memory: 2Gi
+              requests.cpu: "2"
+              requests.memory: 2Gi

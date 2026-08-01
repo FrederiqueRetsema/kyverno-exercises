@@ -1,0 +1,70 @@
+apiVersion : kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: comp.costcenter-should-be-correct
+spec:
+  background: true
+  rules:
+  - name: comp.costcenter-should-be-present
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+          - Service
+          - Deployment
+          # ...etc...
+    preconditions:
+      all:
+      - key: "{{ request.object.metadata.namespace }}"
+        operator: AnyNotIn
+        value:
+        - kube-system
+        - default
+        - kube-public
+        - kyverno
+        - trivy-system
+        - policy-reporter
+    validate:
+      failureAction: Enforce
+      message: "Comp.costcenter should be present"
+      pattern:
+        metadata:
+          annotations:
+            comp.costcenter: "?*"
+  - name: comp.costcenter-should-be-correct
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+          - Service
+          - Deployment
+          # ...etc...
+    preconditions:
+      all:
+      - key: "{{ request.object.metadata.namespace }}"
+        operator: AnyNotIn
+        value:
+        - kube-system
+        - default
+        - kube-public
+        - kyverno
+        - trivy-system
+        - policy-reporter
+      - key: "{{ request.object.metadata.annotations.\"comp.costcenter\" || '' }}"
+        operator: NotEquals
+        value: ""
+    validate:
+      failureAction: Enforce
+      message: "comp.costcenter must be one of: CC0001, CC5020, CC7102, CC9000"
+      deny:
+        conditions:
+          all:
+          - key: "{{ request.object.metadata.annotations.\"comp.costcenter\" }}"
+            operator: AnyNotIn
+            value:
+              - CC0001
+              - CC5020
+              - CC7102
+              - CC9000

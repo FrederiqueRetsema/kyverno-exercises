@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-no-annotations
+  namespace: production
+  annotations:
+    comp.costcenter: "CC0001"
+    comp.department: "sales"
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest

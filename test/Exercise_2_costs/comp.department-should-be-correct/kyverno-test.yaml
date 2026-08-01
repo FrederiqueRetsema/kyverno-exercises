@@ -1,0 +1,87 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: comp.department-should-be-correct
+policies:
+  - ../../../Exercise_2_costs/kyverno-comp.department-should-be-correct.yaml
+resources:
+  - resources.yaml
+results:
+  # Valid department "ict" - both rules pass
+  - policy: comp.department-should-be-correct
+    rule: comp.department-should-be-present
+    resources:
+      - production/pod-valid-department
+    kind: Pod
+    result: pass
+  - policy: comp.department-should-be-correct
+    rule: comp.department-should-be-correct
+    resources:
+      - production/pod-valid-department
+    kind: Pod
+    result: pass
+  # Invalid department "finance" - presence passes, correctness fails
+  - policy: comp.department-should-be-correct
+    rule: comp.department-should-be-present
+    resources:
+      - production/pod-invalid-department
+    kind: Pod
+    result: pass
+  - policy: comp.department-should-be-correct
+    rule: comp.department-should-be-correct
+    resources:
+      - production/pod-invalid-department
+    kind: Pod
+    result: fail
+  # No annotation - presence fails, correctness skipped
+  - policy: comp.department-should-be-correct
+    rule: comp.department-should-be-present
+    resources:
+      - production/pod-no-department
+    kind: Pod
+    result: fail
+  - policy: comp.department-should-be-correct
+    rule: comp.department-should-be-correct
+    resources:
+      - production/pod-no-department
+    kind: Pod
+    result: skip
+  # kube-system namespace - both rules skipped
+  - policy: comp.department-should-be-correct
+    rule: comp.department-should-be-present
+    resources:
+      - kube-system/pod-kube-system
+    kind: Pod
+    result: skip
+  - policy: comp.department-should-be-correct
+    rule: comp.department-should-be-correct
+    resources:
+      - kube-system/pod-kube-system
+    kind: Pod
+    result: skip
+  # Valid department "marketing" - both rules pass
+  - policy: comp.department-should-be-correct
+    rule: comp.department-should-be-present
+    resources:
+      - production/pod-marketing
+    kind: Pod
+    result: pass
+  - policy: comp.department-should-be-correct
+    rule: comp.department-should-be-correct
+    resources:
+      - production/pod-marketing
+    kind: Pod
+    result: pass
+  # Valid department "logistics" - both rules pass
+  - policy: comp.department-should-be-correct
+    rule: comp.department-should-be-present
+    resources:
+      - production/pod-logistics
+    kind: Pod
+    result: pass
+  - policy: comp.department-should-be-correct
+    rule: comp.department-should-be-correct
+    resources:
+      - production/pod-logistics
+    kind: Pod
+    result: pass

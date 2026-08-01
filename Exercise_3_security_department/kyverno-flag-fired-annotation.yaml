@@ -1,0 +1,40 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: flag-you-will-be-fired-too-annotation
+  annotations:
+    policies.kyverno.io/title: Flag resources with malicious annotation
+    policies.kyverno.io/category: Security
+    policies.kyverno.io/description: >-
+      Flags any resource that has the annotation you_will_be_fired_too: "true",
+      which was added maliciously by a disgruntled employee. Runs in background
+      mode to scan existing resources and report them via PolicyReports.
+      Query results with:
+        kubectl get policyreport -A -o json | jq '.items[] | select(.results != null) | .results[] | select(.policy == "flag-you-will-be-fired-too-annotation" and .result == "fail") | {namespace: .resources[0].namespace, name: .resources[0].name, kind: .resources[0].kind}'
+    pod-policies.kyverno.io/autogen-controllers: none
+spec:
+  background: true
+  rules:
+  - name: flag-fired-annotation-pods
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+          - Service
+          - Deployment
+          - ConfigMap
+          - StatefulSet
+          - DaemonSet
+          - Job
+          - CronJob
+          - ReplicaSet
+    validate:
+      failureAction: Audit
+      message: >-
+        Resource has the malicious annotation you_will_be_fired_too: "true".
+        This annotation was added without authorization and should be removed.
+      pattern:
+        metadata:
+          =(annotations):
+            X(you_will_be_fired_too): "true"
